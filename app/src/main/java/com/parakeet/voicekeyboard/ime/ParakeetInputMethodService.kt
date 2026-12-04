@@ -9,6 +9,7 @@ import android.inputmethodservice.InputMethodService
 import android.os.Handler
 import android.os.Looper
 import android.view.ContextThemeWrapper
+import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -44,7 +45,6 @@ class ParakeetInputMethodService : InputMethodService() {
     private var progressAudioLevel: ProgressBar? = null
     private var btnMic: ImageButton? = null
 
-    private var lastCommittedLength = 0
     private var micDownTimeMs = 0L
 
     private val repeatHandler = Handler(Looper.getMainLooper())
@@ -71,33 +71,58 @@ class ParakeetInputMethodService : InputMethodService() {
         progressAudioLevel = root.findViewById(R.id.progressAudioLevel)
         btnMic = root.findViewById(R.id.btnMic)
 
-        root.findViewById<ImageButton>(R.id.btnSettings).setOnClickListener {
+        root.findViewById<ImageButton>(R.id.btnSettings).setOnClickListener { v ->
+            tapHaptic(v)
             val intent = Intent(this, MainActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             startActivity(intent)
         }
 
-        root.findViewById<ImageButton>(R.id.btnSwitchIme).setOnClickListener {
+        root.findViewById<ImageButton>(R.id.btnSwitchIme).setOnClickListener { v ->
+            tapHaptic(v)
             val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
             imm.showInputMethodPicker()
         }
 
-        root.findViewById<Button>(R.id.btnComma).setOnClickListener { commitSimpleText(", ") }
-        root.findViewById<Button>(R.id.btnPeriod).setOnClickListener { commitSimpleText(". ") }
-        root.findViewById<Button>(R.id.btnQuestion).setOnClickListener { commitSimpleText("? ") }
-        root.findViewById<Button>(R.id.btnSpace).setOnClickListener { commitSimpleText(" ") }
-
-        root.findViewById<View>(R.id.btnUndo).setOnClickListener { undoLastDictation() }
-
-        root.findViewById<ImageButton>(R.id.btnEnter).setOnClickListener {
-            sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
-            lastCommittedLength = 0
+        root.findViewById<Button>(R.id.btnComma).setOnClickListener { v ->
+            tapHaptic(v)
+            commitPunctuation(", ")
+        }
+        root.findViewById<Button>(R.id.btnPeriod).setOnClickListener { v ->
+            tapHaptic(v)
+            commitPunctuation(". ")
+        }
+        root.findViewById<Button>(R.id.btnExclamation).setOnClickListener { v ->
+            tapHaptic(v)
+            commitPunctuation("! ")
+        }
+        root.findViewById<Button>(R.id.btnColon).setOnClickListener { v ->
+            tapHaptic(v)
+            commitPunctuation(": ")
+        }
+        root.findViewById<Button>(R.id.btnQuestion).setOnClickListener { v ->
+            tapHaptic(v)
+            commitPunctuation("? ")
+        }
+        root.findViewById<Button>(R.id.btnDash).setOnClickListener { v ->
+            tapHaptic(v)
+            commitSimpleText("-")
+        }
+        root.findViewById<Button>(R.id.btnSpace).setOnClickListener { v ->
+            tapHaptic(v)
+            commitSimpleText(" ")
         }
 
-        root.findViewById<ImageButton>(R.id.btnBackspace).setOnTouchListener { _, event ->
+        root.findViewById<ImageButton>(R.id.btnEnter).setOnClickListener { v ->
+            tapHaptic(v)
+            sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
+        }
+
+        root.findViewById<ImageButton>(R.id.btnBackspace).setOnTouchListener { v, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    tapHaptic(v)
                     performBackspace()
                     repeatHandler.postDelayed(repeatBackspaceRunnable, 350L)
                     true
@@ -110,9 +135,10 @@ class ParakeetInputMethodService : InputMethodService() {
             }
         }
 
-        btnMic?.setOnTouchListener { _, event ->
+        btnMic?.setOnTouchListener { v, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    tapHaptic(v)
                     micDownTimeMs = System.currentTimeMillis()
                     if (!audioRecorder.isRecording) {
                         startDictation()
@@ -123,8 +149,10 @@ class ParakeetInputMethodService : InputMethodService() {
                     val heldMs = System.currentTimeMillis() - micDownTimeMs
                     if (audioRecorder.isRecording) {
                         if (heldMs > 350L) {
+                            tapHaptic(v)
                             stopAndTranscribe()
                         } else if (tvMicHint?.text == "Tap to Stop") {
+                            tapHaptic(v)
                             stopAndTranscribe()
                         } else {
                             tvMicHint?.text = "Tap to Stop"
@@ -272,24 +300,29 @@ class ParakeetInputMethodService : InputMethodService() {
 
     private fun commitDictatedText(rawText: String) {
         val ic = currentInputConnection ?: return
-        val before = ic.getTextBeforeCursor(1, 0)?.toString().orEmpty()
+        val before = ic.getTextBeforeCursor(3, 0)?.toString().orEmpty()
         val needsLeadingSpace = before.isNotEmpty() && !before.last().isWhitespace()
-        val finalText = if (needsLeadingSpace) " $rawText" else rawText
+        val shouldCapitalize = before.isEmpty() || before.trimEnd().lastOrNull() in charArrayOf('.', '!', '?', '\n')
+        val formatted = if (shouldCapitalize) {
+            rawText.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
+        } else {
+            rawText
+        }
+        val finalText = if (needsLeadingSpace) " $formatted" else formatted
         ic.commitText(finalText, 1)
-        lastCommittedLength = finalText.length
+    }
+
+    private fun commitPunctuation(punctWithSpace: String) {
+        val ic = currentInputConnection ?: return
+        val before = ic.getTextBeforeCursor(1, 0)?.toString().orEmpty()
+        if (before == " ") {
+            ic.deleteSurroundingText(1, 0)
+        }
+        ic.commitText(punctWithSpace, 1)
     }
 
     private fun commitSimpleText(text: String) {
         currentInputConnection?.commitText(text, 1)
-        lastCommittedLength = 0
-    }
-
-    private fun undoLastDictation() {
-        val ic = currentInputConnection ?: return
-        if (lastCommittedLength > 0) {
-            ic.deleteSurroundingText(lastCommittedLength, 0)
-            lastCommittedLength = 0
-        }
     }
 
     private fun performBackspace() {
@@ -300,7 +333,13 @@ class ParakeetInputMethodService : InputMethodService() {
         } else {
             ic.deleteSurroundingText(1, 0)
         }
-        lastCommittedLength = 0
+    }
+
+    private fun tapHaptic(view: View) {
+        view.performHapticFeedback(
+            HapticFeedbackConstants.KEYBOARD_TAP,
+            HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING,
+        )
     }
 
     private fun hasMicPermission(): Boolean =

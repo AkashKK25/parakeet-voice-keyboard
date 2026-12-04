@@ -82,7 +82,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <!-- Left Quick Keys -->
+        <!-- Left Quick Punctuation Keys -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -117,28 +117,31 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/btnUndo"
                 android:layout_width="match_parent"
                 android:layout_height="46dp"
                 android:layout_marginTop="8dp"
-                android:background="@drawable/bg_key"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
                 android:orientation="horizontal">
 
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                <Button
+                    android:id="@+id/btnExclamation"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
                     android:layout_marginEnd="6dp"
-                    android:src="@drawable/ic_undo" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/key_undo"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_key"
+                    android:text="!"
                     android:textColor="@color/kb_text_primary"
-                    android:textSize="13sp" />
+                    android:textSize="17sp" />
+
+                <Button
+                    android:id="@+id/btnColon"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_key"
+                    android:text=":"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="17sp" />
             </LinearLayout>
         </LinearLayout>
 
@@ -206,16 +209,34 @@
                     android:src="@drawable/ic_backspace" />
             </LinearLayout>
 
-            <ImageButton
-                android:id="@+id/btnEnter"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="46dp"
                 android:layout_marginTop="8dp"
-                android:background="@drawable/bg_key"
-                android:contentDescription="Enter"
-                android:padding="12dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_enter" />
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnDash"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_key"
+                    android:text="-"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="18sp" />
+
+                <ImageButton
+                    android:id="@+id/btnEnter"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_key"
+                    android:contentDescription="Enter"
+                    android:padding="12dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_enter" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 
