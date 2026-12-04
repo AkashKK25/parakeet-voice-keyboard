@@ -1,0 +1,49 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer soundwave arcs -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M31,42 C25,48 25,60 31,66"
+        android:strokeColor="#34D399"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.5" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M77,42 C83,48 83,60 77,66"
+        android:strokeColor="#34D399"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.5" />
+
+    <!-- Parakeet crest / wing-shaped microphone capsule -->
+    <path
+        android:fillColor="#059669"
+        android:pathData="M45,28 C45,23 63,23 63,28 L63,56 C63,62 59,66 54,66 C49,66 45,62 45,56 Z" />
+
+    <!-- Stylized Parakeet head & beak silhouette accent on top of mic -->
+    <path
+        android:fillColor="#34D399"
+        android:pathData="M45,35 C45,27 51,23 57,24 C61,24.6 64,27.5 66,30 L61,32 C61,38 56,43 49,45 L45,45 Z" />
+
+    <!-- Mic eye highlight -->
+    <path
+        android:fillColor="#12151C"
+        android:pathData="M56.5,29.5m-1.8,0a1.8,1.8 0,1 1,3.6 0a1.8,1.8 0,1 1,-3.6 0" />
+
+    <!-- Microphone cradle & stand -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M38,52 C38,62 45,69 54,69 C63,69 70,62 70,52"
+        android:strokeColor="#F3F4F6"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.8" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,69 L54,80 M44,80 L64,80"
+        android:strokeColor="#F3F4F6"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.8" />
+</vector>
