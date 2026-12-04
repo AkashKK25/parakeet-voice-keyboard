@@ -302,7 +302,9 @@ class ParakeetInputMethodService : InputMethodService() {
         val ic = currentInputConnection ?: return
         val before = ic.getTextBeforeCursor(3, 0)?.toString().orEmpty()
         val needsLeadingSpace = before.isNotEmpty() && !before.last().isWhitespace()
-        val shouldCapitalize = before.isEmpty() || before.trimEnd().lastOrNull() in charArrayOf('.', '!', '?', '\n')
+        val lastNonSpace = before.trimEnd().lastOrNull()
+        val shouldCapitalize = before.isEmpty() ||
+            (lastNonSpace != null && lastNonSpace in charArrayOf('.', '!', '?', '\n'))
         val formatted = if (shouldCapitalize) {
             rawText.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
         } else {
@@ -336,6 +338,7 @@ class ParakeetInputMethodService : InputMethodService() {
     }
 
     private fun tapHaptic(view: View) {
+        @Suppress("DEPRECATION")
         view.performHapticFeedback(
             HapticFeedbackConstants.KEYBOARD_TAP,
             HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING,
